@@ -12,6 +12,9 @@
 - 📄 招投标信息查询
 - 🏗️ 拟建项目查询
 - 🔎 招投标信息搜索
+- 🎯 潜在商机搜索
+- 🛒 采购信息搜索
+- 📑 招投标与采购详情查询
 
 ## 环境要求
 
@@ -275,6 +278,66 @@ python server/mcp_server.py streamable-http
 - `ppPublishTime`: 发布时间
 - `ppApprovalTime`: 评审时间
 
+### 8. bid_bigdata_potential_opportunities
+**功能**: 潜在商机搜索
+
+查询周期性高频招标甲方的潜在复购商机，识别历史招标间隔与预计下次采购时间窗口。
+
+**参数**:
+- `matchKeyword` (可选): 搜索关键词 - 默认按最新发布时间返回全部
+- `biddingRegion` (可选): 项目地区
+- `industry` (可选): 行业（国标一级/二级行业）
+- `projectType` (可选): 项目类别 - 货物、服务、工程，可逗号分隔
+- `enterpriseType` (可选): 主体分类 - 企业、事业单位、政府机关
+- `biddingInterval` (可选): 招标间隔枚举 - 1个月内、3个月内、6个月内、1年内、1年以上
+- `biddingStartTime` (可选): 开始日期 - 格式："YYYY-MM-DD"
+- `biddingEndTime` (可选): 结束日期 - 格式："YYYY-MM-DD"
+- `pageIndex` (可选): 页码 - 从1开始
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 潜在商机列表
+
+### 9. bid_bigdata_purchase_search
+**功能**: 采购信息搜索
+
+按商品关键词、地区和发布日期搜索企业采购信息线索。
+
+**参数**:
+- `matchKeyword` (可选): 采购商品或关键词
+- `purchaseAddress` (可选): 采购地区
+- `publishStartDate` (可选): 发布开始日期 - 格式："YYYY-MM-DD"（需与结束日期同时传参）
+- `publishEndDate` (可选): 发布结束日期 - 格式："YYYY-MM-DD"（需与开始日期同时传参）
+- `pageIndex` (可选): 页码 - 从1开始
+- `pageSize` (可选): 分页大小 - 一页最多获取50条数据
+
+**返回值**:
+- `total`: 总数
+- `resultList`: 采购线索列表
+
+### 10. bid_bigdata_bidding_detail
+**功能**: 招投标详情查询
+
+按招投标公告 ID 查询公告详情，包含采购单位联系人、中标单位与附件列表等信息。
+
+**参数**:
+- `matchKeyword` (必需): 招投标公告 ID（由招投标搜索或企业招投标记录返回的 `biddingId`）
+
+**返回值**:
+- 招投标公告详情及采购单位、中标单位与附件信息
+
+### 11. bid_bigdata_purchase_detail
+**功能**: 采购详情查询
+
+按采购信息 ID 查询采购详情，包含规格型号、交货地区、截止时间与剩余天数等信息。
+
+**参数**:
+- `matchKeyword` (必需): 采购信息 ID（由采购信息搜索返回的 `purchaseId`）
+
+**返回值**:
+- 采购信息详情、规格型号、交货地区与截止时间信息
+
 ## 使用场景
 
 1. **政府采购**: 查询合适的招标项目，了解招投标动态
@@ -329,11 +392,16 @@ python server/mcp_server.py streamable-http
 2. 华为有哪些拟建工程项目？
 3. 中铁建设的拟建项目详情
 
-### 8. bid_bigdata_potential_opportunities (潜在商机搜索·增量兼容)
-- **功能**: 查询周期性高频招标甲方及预测下次采购时间窗口（`66d5b7e1537c3f61d646c4d8`）。
+### bid_bigdata_potential_opportunities (潜在商机搜索)
+1. 查询广东省制造业近半年有周期性复购需求的招标甲方
+2. 搜索医疗器械领域的潜在复购商机线索
 
-### 9. bid_bigdata_purchase_search (采购信息搜索·增量兼容)
-- **功能**: 按商品关键词、地区和发布日期搜索企业采购线索（`66d5b7e1537c3f61d646c588`）。
+### bid_bigdata_purchase_search (采购信息搜索)
+1. 搜索深圳市近期发布的电工电气采购线索
+2. 查询近期包装材料相关的企业采购信息
 
-### 10. bid_bigdata_bidding_detail / bid_bigdata_purchase_detail (招投标/采购详情·增量兼容)
-- **功能**: 按公告 ID / 采购 ID 补全联系人、规格型号、交货地区与截止日（`66bf124bf134a4c21b4fc367` / `66d5b7e1537c3f61d646c59a`）。
+### bid_bigdata_bidding_detail (招投标详情查询)
+1. 根据公告 ID 查询该招投标项目的采购联系人与附件详情
+
+### bid_bigdata_purchase_detail (采购详情查询)
+1. 根据采购信息 ID 查询采购规格型号与交货地区要求
