@@ -327,4 +327,13 @@ python server/mcp_server.py streamable-http
 ### bid_bigdata_planned_projects (拟建项目查询)
 1. 查询中国建筑的拟建项目信息
 2. 华为有哪些拟建工程项目？
-3. 中铁建设的拟建项目详情 
+3. 中铁建设的拟建项目详情
+
+### 8. bid_bigdata_potential_opportunities (潜在商机搜索·增量兼容)
+- **功能**: 查询周期性高频招标甲方及预测下次采购时间窗口（`66d5b7e1537c3f61d646c4d8`）。
+
+### 9. bid_bigdata_purchase_search (采购信息搜索·增量兼容)
+- **功能**: 按商品关键词、地区和发布日期搜索企业采购线索（`66d5b7e1537c3f61d646c588`）。
+
+### 10. bid_bigdata_bidding_detail / bid_bigdata_purchase_detail (招投标/采购详情·增量兼容)
+- **功能**: 按公告 ID / 采购 ID 补全联系人、规格型号、交货地区与截止日（`66bf124bf134a4c21b4fc367` / `66d5b7e1537c3f61d646c59a`）。

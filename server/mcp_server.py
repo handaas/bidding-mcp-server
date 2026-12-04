@@ -59,13 +59,20 @@ def call_api(product_id: str, params: dict) -> dict:
     # 调用API
     url = f'https://console.handaas.com/api/v1/integrator/call_api/{INTEGRATOR_ID}'
     try:
-        response = requests.post(url, data=call_params)
+        response = requests.post(url, data=call_params, timeout=30)
         if response.status_code == 200:
-            response_json = response.json()
+            try:
+                response_json = response.json()
+            except ValueError:
+                return "查询失败：上游返回非 JSON 响应"
+            if not isinstance(response_json, dict):
+                return "查询失败：上游返回非对象响应"
             return response_json.get("data", None) or response_json.get("msgCN", None) or response_json
         else:
             return f"接口调用失败，状态码：{response.status_code}"
-    except Exception as e:
+    except requests.Timeout:
+        return "查询失败：上游请求超时"
+    except Exception:
         return "查询失败"
     
 @mcp.tool()
@@ -379,6 +386,100 @@ def bid_bigdata_planned_projects(matchKeyword: str, pageIndex: int = 1, pageSize
 
     # 调用API
     return call_api('66f3d8c064bd2be52d68a134', params)
+
+
+@mcp.tool()
+def bid_bigdata_potential_opportunities(
+    matchKeyword: str = None,
+    biddingRegion: str = None,
+    industry: str = None,
+    projectType: str = None,
+    enterpriseType: str = None,
+    biddingInterval: str = None,
+    biddingStartTime: str = None,
+    biddingEndTime: str = None,
+    pageIndex: int = 1,
+    pageSize: int = 50,
+) -> dict:
+    """
+    查询周期性高频招标甲方的潜在复购商机，识别历史招标间隔与预计下次采购日期。
+
+    请求参数:
+    - matchKeyword: 搜索关键词（默认按最新发布时间返回全部）
+    - biddingRegion: 项目地区（如 '[["福建省","厦门市"]]'）
+    - industry: 行业（国标一级/二级行业，如 '制造业,通用设备制造业'）
+    - projectType: 项目类别（货物/服务/工程，可逗号分隔）
+    - enterpriseType: 主体分类（企业/事业单位/政府机关）
+    - biddingInterval: 招标间隔枚举（1个月内/3个月内/6个月内/1年内/1年以上）
+    - biddingStartTime / biddingEndTime: yyyy-mm-dd
+    - pageIndex: 页码（从1开始）；pageSize: 每页最多50条
+    """
+    params = {
+        "matchKeyword": matchKeyword,
+        "biddingRegion": biddingRegion,
+        "industry": industry,
+        "projectType": projectType,
+        "enterpriseType": enterpriseType,
+        "biddingInterval": biddingInterval,
+        "biddingStartTime": biddingStartTime,
+        "biddingEndTime": biddingEndTime,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    params = {k: v for k, v in params.items() if v is not None}
+    return call_api("66d5b7e1537c3f61d646c4d8", params)
+
+
+@mcp.tool()
+def bid_bigdata_purchase_search(
+    matchKeyword: str = None,
+    purchaseAddress: str = None,
+    publishStartDate: str = None,
+    publishEndDate: str = None,
+    pageIndex: int = 1,
+    pageSize: int = 50,
+) -> dict:
+    """
+    按商品关键词、地区和发布日期搜索企业采购信息线索。
+
+    请求参数:
+    - matchKeyword: 采购商品或关键词（如 '电工电气'）
+    - purchaseAddress: 采购地区（如 '[["广东省","深圳市"]]'）
+    - publishStartDate / publishEndDate: yyyy-mm-dd（需同时传参）
+    - pageIndex: 页码；pageSize: 每页最多50条
+    """
+    params = {
+        "matchKeyword": matchKeyword,
+        "purchaseAddress": purchaseAddress,
+        "publishStartDate": publishStartDate,
+        "publishEndDate": publishEndDate,
+        "pageIndex": pageIndex,
+        "pageSize": pageSize,
+    }
+    params = {k: v for k, v in params.items() if v is not None}
+    return call_api("66d5b7e1537c3f61d646c588", params)
+
+
+@mcp.tool()
+def bid_bigdata_bidding_detail(matchKeyword: str) -> dict:
+    """
+    按招投标公告 ID 查询招投标详情（含采购单位联系人、中标单位与附件列表）。
+
+    请求参数:
+    - matchKeyword: 招投标公告 ID（由 bid_bigdata_bid_search 或 bid_bigdata_bidding_info 返回的 biddingId）
+    """
+    return call_api("66bf124bf134a4c21b4fc367", {"matchKeyword": matchKeyword})
+
+
+@mcp.tool()
+def bid_bigdata_purchase_detail(matchKeyword: str) -> dict:
+    """
+    按采购信息 ID 查询采购详情（含规格型号、交货地区、截止时间与剩余天数）。
+
+    请求参数:
+    - matchKeyword: 采购信息 ID（由 bid_bigdata_purchase_search 返回的 purchaseId）
+    """
+    return call_api("66d5b7e1537c3f61d646c59a", {"matchKeyword": matchKeyword})
 
 
 if __name__ == "__main__":
