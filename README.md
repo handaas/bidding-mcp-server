@@ -15,6 +15,11 @@
 - 🎯 潜在商机搜索
 - 🛒 采购信息搜索
 - 📑 招投标与采购详情查询
+- 🏢 企业工商照面、简介与标签查询
+- 🕸️ 企业四级股权与对外投资穿透图谱
+- 👥 企业主要人员（董监高）信息查询
+- 🧭 企业实际控制人与控制链路穿透
+- ⚖️ 企业法律诉讼风险概况核查
 
 ## 环境要求
 
@@ -116,6 +121,27 @@ python server/mcp_server.py streamable-http
 
 
 ## 可用工具
+
+本服务共提供 **16 个工具**：
+
+| 序号 | 工具英文名 | 工具中文名 | 核心说明 |
+| ---: | --- | --- | --- |
+| 1 | `bid_bigdata_fuzzy_search` | 关键词查询企业 | 按企业名称、人名、品牌、产品、岗位等关键词模糊查询相关企业列表 |
+| 2 | `bid_bigdata_bid_win_stats` | 企业中标统计 | 根据企业名称、统一社会信用代码等获取企业标讯信息中中标信息统计项，包括标的分布、金额分布、区域… |
+| 3 | `bid_bigdata_bidding_info` | 企业招投标信息 | 查询企业参与的招标与中标公告明细、标的物、项目地区与金额 |
+| 4 | `bid_bigdata_tender_stats` | 企业招标统计 | 根据企业名称、统一社会信用代码等获取企业标讯信息中招标信息统计项，包括标的分布、金额分布、区域… |
+| 5 | `bid_bigdata_procurement_stats` | 企业采购统计 | 根据企业名称或ID，获取企业采购统计信息，包括采购产品分布、采购区域分布、采购数量、地区、… |
+| 6 | `bid_bigdata_bid_search` | 招投标搜索 | 查询和筛选招投标信息，通过提供多种过滤条件如招标类型、招标单位类型、地理位置、项目金额范围等，… |
+| 7 | `bid_bigdata_planned_projects` | 拟建公告 | 查询企业审批或公示阶段的拟建工程与信息化项目、待采设备与建设地点 |
+| 8 | `bid_bigdata_potential_opportunities` | 潜在商机搜索 | 查询周期性高频招标甲方的潜在复购商机，识别历史招标间隔与预计下次采购日期 |
+| 9 | `bid_bigdata_purchase_search` | 采购信息搜索 | 按商品关键词、地区和发布日期搜索企业采购信息线索 |
+| 10 | `bid_bigdata_bidding_detail` | 招投标详情 | 按招投标公告 ID 查询招投标详情（含采购单位联系人、中标单位与附件列表） |
+| 11 | `bid_bigdata_purchase_detail` | 采购信息详情 | 按采购信息 ID 查询采购详情（含规格型号、交货地区、截止时间与剩余天数） |
+| 12 | `bid_bigdata_enterprise_base_info` | 工商照面 | 获取企业工商登记信息、企业简介与业务标签，识别主营业务方向 |
+| 13 | `bid_bigdata_four_level_graph` | 企业四级图谱 | 一次性获取向上四级股东与向下四级对外投资结构，辅助关联关系排查 |
+| 14 | `bid_bigdata_enterprise_main_person_info` | 主要人员 | 查询工商公示的法定代表人、董事、监事与高级管理人员任职清单 |
+| 15 | `bid_bigdata_actual_controller` | 实际控制人 | 识别企业最终实际控制人、表决/持股比例及多层控股路径 |
+| 16 | `bid_bigdata_litigation_risk_profile` | 法律诉讼风险概况 | 汇总法院公告、立案、开庭、裁判文书、被执行人、失信与限高等诉讼风险记录 |
 
 ### 1. bid_bigdata_fuzzy_search
 **功能**: 企业关键词模糊查询
@@ -337,6 +363,73 @@ python server/mcp_server.py streamable-http
 
 **返回值**:
 - 采购信息详情、规格型号、交货地区与截止时间信息
+
+### 12. bid_bigdata_enterprise_base_info
+**功能**: 工商照面
+
+输入企业全称查询工商登记照面信息、企业简介和业务标签，用于核验企业基础注册属性及识别主营业务方向。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- `base_info`: 企业工商登记基础信息（统一社会信用代码、法定代表人、注册资本、成立日期、所属行业、经营范围与登记状态等）
+- `desc`: 企业简介
+- `tag`: 企业业务标签列表
+
+### 13. bid_bigdata_four_level_graph
+**功能**: 企业四级图谱
+
+一次性查询企业向上四级股东（工商公示及最新公示）与向下四级对外投资穿透图谱，用于集团股权结构梳理与关联主体核查。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+
+**返回值**:
+- `calHolderList`: 工商公示股东多级穿透树
+- `calStockHolderList`: 最新公示股东多级穿透树
+- `calInvestList`: 对外投资多级穿透树
+- `isHolderOverLength` / `isInvestOverLength`: 列表是否超长截断标记
+
+### 14. bid_bigdata_enterprise_main_person_info
+**功能**: 主要人员
+
+查询企业工商公示的主要人员信息，返回董事、监事、经理及其他高级管理人员姓名与职务，用于高管交叉任职与关联核查。
+
+**参数**:
+- `keyword` (必需): 企业全称
+
+**返回值**:
+- 企业主要人员列表（含人员姓名、职务名称与关联主体标识等）
+
+### 15. bid_bigdata_actual_controller
+**功能**: 实际控制人
+
+查询企业最终实际控制人及其多层股权控制链路，返回控制人主体名称、类型、直接与累计控制比例及完整控制路径明细。
+
+**参数**:
+- `matchKeyword` (必需): 企业名称、企业ID、注册号或统一社会信用代码
+- `keywordType` (可选): 主体类型枚举（name/nameId/regNumber/socialCreditCode），默认 name
+
+**返回值**:
+- `entityId` / `name` / `entityType`: 实际控制人标识、名称与主体类型
+- `percent` / `percentTotal`: 直接持股或表决比例、累计控制比例
+- `pathCount` / `paths`: 控制链路数量与逐级控制路径明细
+
+### 16. bid_bigdata_litigation_risk_profile
+**功能**: 法律诉讼风险概况
+
+查询企业法律诉讼风险概况，汇总法院公告、立案公告、开庭公告、裁判文书、被执行人、失信被执行人及限制高消费等统计与明细。
+
+**参数**:
+- `matchKeyword` (必需): 匹配关键词 - 企业名称/注册号/统一社会信用代码/企业id，如果没有企业全称则先调取fuzzy_search接口获取企业全称。
+- `keywordType` (可选): 主体类型 - 主体类型枚举（name：企业名称，nameId：企业id，regNumber：注册号，socialCreditCode：统一社会信用代码）
+
+**返回值**:
+- `courtAnnouncementCount` / `filingCount` / `courtHearingCount`: 法院公告、立案与开庭统计
+- `judgmentCount` / `executedCount` / `dishonestCount` / `highConsumptionCount`: 裁判文书、被执行、失信与限高统计
+- 各类司法涉诉记录列表与风险概况明细
 
 ## 使用场景
 
